@@ -161,7 +161,7 @@ function isArchitectureNode(value: unknown): value is ArchitectureNode {
   const data = value.data;
   const validIcons = ["users", "cloud", "gateway", "person", "cube", "cart", "card", "database", "cache", "queue", "bell", "lock", "search", "desktop", "server", "shield", "mobile", "globe", "key", "storage", "chart", "logs", "archive", "mail"];
   const validTones = ["violet", "blue", "green", "orange", "red"];
-  const validShapes = ["rectangle", "database", "queue", "hexagon", "cloud", "pill"];
+  const validShapes = ["rectangle", "database", "queue", "hexagon", "cloud", "pill", "circle", "diamond", "parallelogram", "document", "square", "ellipse", "rounded"];
   return typeof value.id === "string"
     && value.type === "architecture"
     && typeof value.position.x === "number"
@@ -299,7 +299,9 @@ export default function Home() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const [showAuthScreen, setShowAuthScreen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [activeTab, setActiveTab] = useState("Architecture Diagram");
   const [notice, setNotice] = useState("");
@@ -401,6 +403,12 @@ export default function Home() {
     }
   }, [authUser, refreshProjects]);
 
+  function requireSignIn(message: string) {
+    setAuthError("");
+    setAuthMessage(message);
+    setShowAuthScreen(true);
+  }
+
   function chooseExample(example: string) {
     setPrompt(
       example === "E-commerce Platform"
@@ -496,6 +504,10 @@ export default function Home() {
   }
 
   function openNewProject() {
+    if (!authUser) {
+      requireSignIn("Sign in to create and save projects. You can continue designing as a guest.");
+      return;
+    }
     setNewProjectTitle("");
     setNewProjectRequirements("");
     setProjectError("");
@@ -543,6 +555,10 @@ export default function Home() {
   }
 
   async function saveCurrentProject() {
+    if (!authUser) {
+      requireSignIn("Sign in to save your project. Your current diagram will remain open while you sign in.");
+      return;
+    }
     const title = projectTitle.trim();
     if (!title) {
       setNotice("Enter a project name before saving.");
@@ -660,18 +676,6 @@ export default function Home() {
   if (!authReady) {
     return <main className="auth-loading" aria-label="Checking sign-in session">Loading your workspace…</main>;
   }
-  if (!authUser) {
-    return (
-      <AuthPanel
-        initialError={authError}
-        onAuthenticated={(user) => {
-          setAuthUser(user);
-          setAuthError("");
-        }}
-      />
-    );
-  }
-
   const insightCards = (
     <>
       <section className="insight-card recommendations-card">
@@ -721,6 +725,10 @@ export default function Home() {
                 } else if (item.name === "New Project") {
                   openNewProject();
                 } else if (item.name === "My Projects") {
+                  if (!authUser) {
+                    requireSignIn("Sign in to view your saved projects. You can continue designing as a guest.");
+                    return;
+                  }
                   setProjectListOpen(true);
                   void refreshProjects();
                 } else if (index !== 0) {
@@ -747,6 +755,10 @@ export default function Home() {
             <button
               className="top-link"
               onClick={() => {
+                if (!authUser) {
+                  requireSignIn("Sign in to view your saved projects. You can continue designing as a guest.");
+                  return;
+                }
                 setProjectListOpen(true);
                 void refreshProjects();
               }}
@@ -766,12 +778,27 @@ export default function Home() {
               <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
             </button>
             <button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice("You’re all caught up.")}><Icon name="bell" size={17} /><span /></button>
-            <button className="avatar" aria-label={`Signed in as ${authUser.email}`} title={authUser.email}>
-              {authUser.email.slice(0, 1).toUpperCase()}
-            </button>
-            <button className="logout-button" disabled={authBusy} onClick={() => void logout()}>
-              {authBusy ? "Signing out…" : "Log out"}
-            </button>
+            {authUser ? (
+              <>
+                <button className="avatar" aria-label={`Signed in as ${authUser.email}`} title={authUser.email}>
+                  {authUser.email.slice(0, 1).toUpperCase()}
+                </button>
+                <button className="logout-button" disabled={authBusy} onClick={() => void logout()}>
+                  {authBusy ? "Signing out…" : "Log out"}
+                </button>
+              </>
+            ) : (
+              <button
+                className="logout-button"
+                onClick={() => {
+                  setAuthError("");
+                  setAuthMessage("");
+                  setShowAuthScreen(true);
+                }}
+              >
+                Sign in
+              </button>
+            )}
           </div>
         </header>
 
@@ -1096,6 +1123,25 @@ export default function Home() {
         }}
         onClose={() => setModelSettingsOpen(false)}
       />
+      {showAuthScreen && !authUser && (
+        <div className="auth-entry-overlay">
+          <AuthPanel
+            initialError={authError}
+            initialMessage={authMessage}
+            onAuthenticated={(user) => {
+              setAuthUser(user);
+              setAuthError("");
+              setAuthMessage("");
+              setShowAuthScreen(false);
+            }}
+            onContinueAsGuest={() => {
+              setAuthError("");
+              setAuthMessage("");
+              setShowAuthScreen(false);
+            }}
+          />
+        </div>
+      )}
     </main>
   );
 }

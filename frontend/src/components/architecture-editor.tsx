@@ -30,7 +30,7 @@ import type { ArchitectureAnalysis } from "./ai-model-settings";
 
 type NodeIcon = "users" | "cloud" | "gateway" | "person" | "cube" | "cart" | "card" | "database" | "cache" | "queue" | "bell" | "lock" | "search" | "desktop" | "server" | "shield" | "mobile" | "globe" | "key" | "storage" | "chart" | "logs" | "archive" | "mail";
 type NodeTone = "violet" | "blue" | "green" | "orange" | "red";
-type NodeShape = "rectangle" | "database" | "queue" | "hexagon" | "cloud" | "pill";
+type NodeShape = "rectangle" | "database" | "queue" | "hexagon" | "cloud" | "pill" | "circle" | "diamond" | "parallelogram" | "document" | "square" | "ellipse" | "rounded";
 type EdgePathType = "default" | "straight" | "step" | "smoothstep";
 type EdgeLineStyle = "solid" | "dashed" | "dotted";
 type EdgeDirection = "forward" | "reverse" | "both" | "none";
@@ -63,6 +63,13 @@ const nodeShapeOptions: { value: NodeShape; label: string }[] = [
   { value: "queue", label: "Queue" },
   { value: "cloud", label: "Cloud" },
   { value: "pill", label: "Pill" },
+  { value: "circle", label: "Circle" },
+  { value: "diamond", label: "Diamond" },
+  { value: "parallelogram", label: "Parallelogram" },
+  { value: "document", label: "Document" },
+  { value: "square", label: "Square" },
+  { value: "ellipse", label: "Ellipse" },
+  { value: "rounded", label: "Rounded rectangle" },
 ];
 const edgePathOptions: { value: EdgePathType; label: string }[] = [
   { value: "smoothstep", label: "Smooth step" },
@@ -288,7 +295,43 @@ const componentCatalog: ArchitectureComponent[] = [
   { aliases: ["google firestore", "cloud firestore"], title: "Cloud Firestore", detail: "Document database", icon: "database", tone: "orange", category: "Google Cloud", shape: "database" },
   { aliases: ["google pub sub", "google pubsub"], title: "Google Cloud Pub/Sub", detail: "Messaging and events", icon: "queue", tone: "blue", category: "Google Cloud", shape: "queue" },
   { aliases: ["google identity platform"], title: "Google Identity Platform", detail: "Customer identity", icon: "lock", tone: "blue", category: "Google Cloud" },
+  { aliases: ["container", "container service"], title: "Container Service", detail: "Packaged application runtime", icon: "server", tone: "blue", category: "Infrastructure", shape: "parallelogram" },
+  { aliases: ["service mesh", "istio"], title: "Service Mesh", detail: "Service-to-service traffic", icon: "gateway", tone: "violet", category: "Infrastructure", shape: "hexagon" },
+  { aliases: ["firewall", "network firewall"], title: "Network Firewall", detail: "Network traffic filtering", icon: "shield", tone: "red", category: "Security", shape: "hexagon" },
+  { aliases: ["secrets manager", "secret store"], title: "Secrets Manager", detail: "Credentials · Certificates · Keys", icon: "key", tone: "orange", category: "Security", shape: "cloud" },
+  { aliases: ["data lake"], title: "Data Lake", detail: "Raw and curated datasets", icon: "storage", tone: "green", category: "Data", shape: "cloud" },
+  { aliases: ["stream processor", "stream processing"], title: "Stream Processor", detail: "Real-time event processing", icon: "chart", tone: "violet", category: "Data", shape: "parallelogram" },
+  { aliases: ["distributed tracing", "tracing"], title: "Tracing Service", detail: "Distributed request traces", icon: "chart", tone: "blue", category: "Operations", shape: "document" },
+  { aliases: ["workflow engine", "workflow orchestrator"], title: "Workflow Engine", detail: "Multi-step job orchestration", icon: "queue", tone: "orange", category: "Services", shape: "diamond" },
+  { aliases: ["aws application load balancer", "aws alb"], title: "AWS Application Load Balancer", detail: "Layer 7 traffic routing", icon: "gateway", tone: "orange", category: "AWS", shape: "hexagon" },
+  { aliases: ["aws aurora"], title: "Amazon Aurora", detail: "Managed relational database", icon: "database", tone: "blue", category: "AWS", shape: "database" },
+  { aliases: ["aws elasticache", "amazon elasticache"], title: "Amazon ElastiCache", detail: "Managed in-memory cache", icon: "cache", tone: "red", category: "AWS", shape: "database" },
+  { aliases: ["aws eventbridge", "amazon eventbridge"], title: "Amazon EventBridge", detail: "Event bus · Routing rules", icon: "queue", tone: "violet", category: "AWS", shape: "queue" },
+  { aliases: ["aws kinesis", "amazon kinesis"], title: "Amazon Kinesis", detail: "Real-time data streams", icon: "chart", tone: "orange", category: "AWS", shape: "parallelogram" },
+  { aliases: ["aws step functions"], title: "AWS Step Functions", detail: "Workflow orchestration", icon: "queue", tone: "violet", category: "AWS", shape: "diamond" },
+  { aliases: ["aws cloudwatch"], title: "Amazon CloudWatch", detail: "Metrics · Logs · Alarms", icon: "chart", tone: "orange", category: "AWS", shape: "document" },
+  { aliases: ["aws route 53", "route 53"], title: "Amazon Route 53", detail: "DNS · Health checks", icon: "globe", tone: "orange", category: "AWS" },
+  { aliases: ["azure application gateway"], title: "Azure Application Gateway", detail: "Web traffic load balancing", icon: "gateway", tone: "blue", category: "Azure", shape: "hexagon" },
+  { aliases: ["azure key vault"], title: "Azure Key Vault", detail: "Secrets · Keys · Certificates", icon: "key", tone: "violet", category: "Azure", shape: "cloud" },
+  { aliases: ["azure event grid"], title: "Azure Event Grid", detail: "Event routing and delivery", icon: "queue", tone: "violet", category: "Azure", shape: "queue" },
+  { aliases: ["azure event hubs"], title: "Azure Event Hubs", detail: "Real-time event streaming", icon: "chart", tone: "blue", category: "Azure", shape: "parallelogram" },
+  { aliases: ["azure monitor"], title: "Azure Monitor", detail: "Metrics · Logs · Alerts", icon: "chart", tone: "blue", category: "Azure", shape: "document" },
+  { aliases: ["azure container registry", "acr"], title: "Azure Container Registry", detail: "Private container images", icon: "archive", tone: "blue", category: "Azure", shape: "parallelogram" },
+  { aliases: ["google cloud load balancer", "gcp load balancer"], title: "Google Cloud Load Balancing", detail: "Global traffic distribution", icon: "gateway", tone: "blue", category: "Google Cloud", shape: "hexagon" },
+  { aliases: ["google bigquery", "bigquery"], title: "BigQuery", detail: "Serverless data warehouse", icon: "database", tone: "blue", category: "Google Cloud", shape: "database" },
+  { aliases: ["google secret manager"], title: "Google Secret Manager", detail: "Secrets and credentials", icon: "key", tone: "green", category: "Google Cloud", shape: "cloud" },
+  { aliases: ["google cloud monitoring"], title: "Google Cloud Monitoring", detail: "Metrics · Dashboards · Alerts", icon: "chart", tone: "blue", category: "Google Cloud", shape: "document" },
 ];
+
+const shapeCatalog: ArchitectureComponent[] = nodeShapeOptions.map(({ value, label }) => ({
+  aliases: [],
+  title: label,
+  detail: `${label} architecture node`,
+  icon: value === "database" ? "database" : value === "queue" ? "queue" : value === "cloud" ? "cloud" : "cube",
+  tone: "violet",
+  category: "Shapes",
+  shape: value,
+}));
 
 type ExportFormat = "png" | "svg" | "pdf" | "json" | "mermaid" | "markdown" | "gif";
 const exportOptions: { format: ExportFormat; label: string; description: string }[] = [
@@ -526,6 +569,7 @@ function ArchitectureEditorContent({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteSearch, setPaletteSearch] = useState("");
   const [customComponents, setCustomComponents] = useState<ArchitectureComponent[]>([]);
+  const [collapsedPaletteGroups, setCollapsedPaletteGroups] = useState<Record<string, boolean>>({});
   const [uploadError, setUploadError] = useState("");
   const [flowAnimationEnabled, setFlowAnimationEnabled] = useState(initialDiagram?.flowAnimationEnabled ?? false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -636,7 +680,7 @@ function ArchitectureEditorContent({
   function handlePaletteDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     const title = event.dataTransfer.getData("application/x-ai-arch-component");
-    const component = [...componentCatalog, ...customComponents].find((item) => item.title === title);
+    const component = [...componentCatalog, ...customComponents, ...shapeCatalog].find((item) => item.title === title);
     if (!component) {
       setUploadError("Couldn’t read that component. Choose it from the library and try again.");
       return;
@@ -920,7 +964,13 @@ function ArchitectureEditorContent({
         id,
         type: "architecture",
         position: getNewNodePosition(currentNodes),
-        data: { title: component.title, detail: component.detail, icon: component.icon, tone: component.tone },
+        data: {
+          title: component.title,
+          detail: component.detail,
+          icon: component.icon,
+          tone: component.tone,
+          shape: component.shape,
+        },
       };
       setNodes((current) => [...current, newNode]);
       setSelectedNodeId(id);
@@ -983,6 +1033,10 @@ function ArchitectureEditorContent({
   const filteredComponents = [...componentCatalog, ...customComponents].filter((component) =>
     `${component.title} ${component.detail} ${component.category}`.toLowerCase().includes(paletteSearch.toLowerCase()),
   );
+  const filteredShapes = shapeCatalog.filter((shape) =>
+    `${shape.title} ${shape.detail}`.toLowerCase().includes(paletteSearch.toLowerCase()),
+  );
+  const shapesCollapsed = collapsedPaletteGroups.Shapes ?? !paletteSearch.trim();
   const componentGroups = filteredComponents.reduce<Record<string, ArchitectureComponent[]>>((groups, component) => {
     groups[component.category] ??= [];
     groups[component.category].push(component);
@@ -1259,41 +1313,102 @@ function ArchitectureEditorContent({
             <p className="upload-guidance">SVG, PNG, JPG, WebP · up to 1 MB</p>
             {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
             <div className="component-library-list">
-              {Object.entries(componentGroups).map(([category, components]) => (
-                <section className="component-palette-group" key={category}>
-                  <h4>{category}</h4>
-                  {components.map((component) => (
-                    <div className="component-palette-item" key={`${category}-${component.title}`}>
+              {Object.entries(componentGroups).map(([category, components]) => {
+                const collapsed = collapsedPaletteGroups[category] ?? !paletteSearch.trim();
+                const groupId = `palette-group-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+                return (
+                  <section className="component-palette-group" key={category}>
+                    <h4>
                       <button
-                        className="palette-component-button"
-                        draggable
-                        onDragStart={(event) => {
-                          event.dataTransfer.setData("application/x-ai-arch-component", component.title);
-                          event.dataTransfer.effectAllowed = "copy";
-                        }}
-                        onClick={() => {
-                          addComponent(component);
-                          setPaletteOpen(false);
-                        }}
+                        aria-controls={groupId}
+                        aria-expanded={!collapsed}
+                        className="palette-section-toggle"
+                        onClick={() => setCollapsedPaletteGroups((current) => ({ ...current, [category]: !collapsed }))}
+                        type="button"
                       >
-                        <NodeGlyph icon={component.icon} customIcon={component.customIcon} />
-                        <span><strong>{component.title}</strong><small>{component.detail}</small></span>
-                        <span className="palette-add-mark" aria-hidden="true">+</span>
+                        <span>{category}</span>
+                        <span aria-hidden="true">{collapsed ? "+" : "−"}</span>
                       </button>
-                      {category === "Custom icons" && (
-                        <button
-                          className="remove-custom-icon"
-                          aria-label={`Remove ${component.title} from icon library`}
-                          onClick={() => setCustomComponents((current) => current.filter((item) => item.title !== component.title))}
-                        >
-                          ×
-                        </button>
-                      )}
+                    </h4>
+                    {!collapsed && (
+                      <div className="component-palette-items" id={groupId}>
+                        {components.map((component) => (
+                          <div className="component-palette-item" key={`${category}-${component.title}`}>
+                            <button
+                              className="palette-component-button"
+                              draggable
+                              onDragStart={(event) => {
+                                event.dataTransfer.setData("application/x-ai-arch-component", component.title);
+                                event.dataTransfer.effectAllowed = "copy";
+                              }}
+                              onClick={() => {
+                                addComponent(component);
+                                setPaletteOpen(false);
+                              }}
+                            >
+                              <NodeGlyph icon={component.icon} customIcon={component.customIcon} />
+                              <span><strong>{component.title}</strong><small>{component.detail}</small></span>
+                              <span className="palette-add-mark" aria-hidden="true">+</span>
+                            </button>
+                            {category === "Custom icons" && (
+                              <button
+                                className="remove-custom-icon"
+                                aria-label={`Remove ${component.title} from icon library`}
+                                onClick={() => setCustomComponents((current) => current.filter((item) => item.title !== component.title))}
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+              {filteredShapes.length > 0 && (
+                <section className="component-palette-group shape-palette-group">
+                  <h4>
+                    <button
+                      aria-controls="palette-group-shapes"
+                      aria-expanded={!shapesCollapsed}
+                      className="palette-section-toggle"
+                      onClick={() => setCollapsedPaletteGroups((current) => ({ ...current, Shapes: !shapesCollapsed }))}
+                      type="button"
+                    >
+                      <span>Shapes</span>
+                      <span aria-hidden="true">{shapesCollapsed ? "+" : "−"}</span>
+                    </button>
+                  </h4>
+                  {!shapesCollapsed && (
+                    <div className="component-palette-items shape-palette-items" id="palette-group-shapes">
+                      {filteredShapes.map((shape) => (
+                        <div className="component-palette-item" key={`shape-${shape.title}`}>
+                          <button
+                            className="palette-component-button shape-palette-button"
+                            draggable
+                            onDragStart={(event) => {
+                              event.dataTransfer.setData("application/x-ai-arch-component", shape.title);
+                              event.dataTransfer.effectAllowed = "copy";
+                            }}
+                            onClick={() => {
+                              addComponent(shape);
+                              setPaletteOpen(false);
+                            }}
+                          >
+                            <span className={`shape-preview shape-preview-${shape.shape}`} aria-hidden="true" />
+                            <span><strong>{shape.title}</strong><small>Blank shape · edit in Properties</small></span>
+                            <span className="palette-add-mark" aria-hidden="true">+</span>
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </section>
-              ))}
-              {filteredComponents.length === 0 && <p className="empty-component-search">No matching components.</p>}
+              )}
+              {filteredComponents.length === 0 && filteredShapes.length === 0 && (
+                <p className="empty-component-search">No matching components or shapes.</p>
+              )}
             </div>
           </section>
         )}

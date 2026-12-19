@@ -9,8 +9,6 @@ from pydantic import ValidationError
 from app.main import app
 from app.routers import ai as ai_router
 from app.schemas.ai import ArchitectureAnalysis, ArchitectureAnalysisRequest
-from app.models import User
-from app.security import get_current_user
 from app.services import ai_provider
 from app.services.ai_provider import (
     MAX_OUTPUT_TOKENS,
@@ -221,7 +219,7 @@ def test_openai_compatible_provider_allows_local_endpoint() -> None:
     assert request.base_url == "http://127.0.0.1:1234/v1"
 
 
-def test_analysis_endpoint_forwards_bearer_key_without_body_field(
+def test_anonymous_analysis_forwards_bearer_key_without_body_field(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     received: dict[str, object] = {}
@@ -236,11 +234,6 @@ def test_analysis_endpoint_forwards_bearer_key_without_body_field(
 
     monkeypatch.setattr(ai_router, "analyze_architecture", mock_analyze)
     request = analysis_request()
-    app.dependency_overrides[get_current_user] = lambda: User(
-        id="test-user",
-        email="designer@example.com",
-        password_hash="not-used",
-    )
 
     async def send_request() -> httpx.Response:
         async with httpx.AsyncClient(
@@ -253,28 +246,12 @@ def test_analysis_endpoint_forwards_bearer_key_without_body_field(
                 headers={"Authorization": "Bearer user-secret"},
             )
 
-    try:
-        response = asyncio.run(send_request())
-    finally:
-        app.dependency_overrides.pop(get_current_user, None)
+    response = asyncio.run(send_request())
 
     assert response.status_code == 200
     assert response.json()["summary"] == "Looks sound."
     assert received["api_key"] == "user-secret"
     assert isinstance(received["request"], ArchitectureAnalysisRequest)
-
-
-def test_analysis_endpoint_requires_authentication() -> None:
-    async def send_request() -> httpx.Response:
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app),
-            base_url="http://testserver",
-        ) as client:
-            return await client.post("/api/ai/analyze", json=analysis_request().model_dump())
-
-    response = asyncio.run(send_request())
-
-    assert response.status_code == 401
 
 
 def test_analysis_endpoint_rejects_oversized_http_body() -> None:
@@ -294,7 +271,7 @@ def test_analysis_endpoint_rejects_oversized_http_body() -> None:
     assert response.status_code == 413
 
 
-def test_analysis_endpoint_applies_per_user_rate_limit(
+def test_anonymous_analysis_endpoint_applies_per_ip_rate_limit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def mock_analyze(
@@ -308,11 +285,6 @@ def test_analysis_endpoint_applies_per_user_rate_limit(
         ai_router,
         "analysis_rate_limiter",
         AIAnalysisRateLimiter(requests_per_minute=1, requests_per_day=10),
-    )
-    app.dependency_overrides[get_current_user] = lambda: User(
-        id="limited-user",
-        email="limited@example.com",
-        password_hash="not-used",
     )
 
     async def send_requests() -> tuple[httpx.Response, httpx.Response]:
@@ -332,10 +304,7 @@ def test_analysis_endpoint_applies_per_user_rate_limit(
             )
             return first, second
 
-    try:
-        first, second = asyncio.run(send_requests())
-    finally:
-        app.dependency_overrides.pop(get_current_user, None)
+    first, second = asyncio.run(send_requests())
 
     assert first.status_code == 200
     assert second.status_code == 429

@@ -20,10 +20,14 @@ function isAuthUser(value: unknown): value is AuthUser {
 
 export default function AuthPanel({
   initialError,
+  initialMessage,
   onAuthenticated,
+  onContinueAsGuest,
 }: {
   initialError: string;
+  initialMessage?: string;
   onAuthenticated: (user: AuthUser) => void;
+  onContinueAsGuest?: () => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -97,6 +101,7 @@ export default function AuthPanel({
               ? "Enter your account details to continue."
               : "Create an account to save and manage your designs."}
           </p>
+          {initialMessage && <p className="auth-info" role="status">{initialMessage}</p>}
           <form className="auth-form" onSubmit={(event) => void submit(event)}>
             <label>
               Email address
@@ -145,6 +150,11 @@ export default function AuthPanel({
               {mode === "login" ? "Create an account" : "Sign in"}
             </button>
           </p>
+          {onContinueAsGuest && (
+            <button className="auth-guest-button" onClick={onContinueAsGuest} type="button">
+              Continue without signing in
+            </button>
+          )}
         </div>
       </section>
     </main>

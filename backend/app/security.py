@@ -94,6 +94,27 @@ def clear_session_cookie(response: Response) -> None:
     )
 
 
+def _user_from_session(session_token: str | None, db: Session) -> User | None:
+    if not session_token:
+        return None
+
+    token_hash = hashlib.sha256(session_token.encode("utf-8")).hexdigest()
+    session = db.scalar(
+        select(AuthSession).where(
+            AuthSession.token_hash == token_hash,
+            AuthSession.expires_at > func.current_timestamp(),
+        )
+    )
+    return db.get(User, session.user_id) if session else None
+
+
+def get_optional_current_user(
+    session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+    db: Session = Depends(get_db),
+) -> User | None:
+    return _user_from_session(session_token, db)
+
+
 def get_current_user(
     session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
     db: Session = Depends(get_db),
@@ -103,15 +124,7 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Sign in to continue.",
         )
-
-    token_hash = hashlib.sha256(session_token.encode("utf-8")).hexdigest()
-    session = db.scalar(
-        select(AuthSession).where(
-            AuthSession.token_hash == token_hash,
-            AuthSession.expires_at > func.current_timestamp(),
-        )
-    )
-    user = db.get(User, session.user_id) if session else None
+    user = _user_from_session(session_token, db)
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

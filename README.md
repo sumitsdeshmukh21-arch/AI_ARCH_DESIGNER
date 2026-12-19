@@ -82,11 +82,14 @@ rather than stored in environment variables.
 
 ## Accounts and security
 
-Create an account from the sign-in screen, then use **Log out** in the top bar
-to end the current session. Passwords are stored as salted scrypt hashes.
-Sessions use random, server-side tracked tokens in HTTP-only, SameSite=Lax
-cookies; projects are private to the signed-in account. Existing projects
-without an owner are assigned to the first account created after upgrading.
+You can open the editor and work as a guest without creating an account.
+Signing in lets you save and reopen projects; choose
+**Sign in** in the top bar when needed. The sign-in screen also offers
+**Continue without signing in**. An existing session is restored automatically.
+Use **Log out** in the top bar to end it. Passwords are stored as salted scrypt
+hashes. Sessions use random, server-side tracked tokens in HTTP-only,
+SameSite=Lax cookies; projects are private to the signed-in account. Existing
+projects without an owner are assigned to the first account created after upgrading.
 
 For HTTPS deployments, set `SESSION_COOKIE_SECURE=true` in the backend process
 environment and configure `CORS_ALLOWED_ORIGINS` as a comma-separated list of
@@ -113,12 +116,13 @@ Ollama endpoints are restricted to local hosts; remote OpenAI-compatible
 endpoints must use HTTPS. Never place secrets in requirements or component
 descriptions.
 
-AI analysis requires sign-in, accepts only a bounded architecture schema, sends
-no chat history, and uses a fixed system prompt that treats diagram content as
-untrusted input. Model tools are never enabled; responses must match a strict
-JSON schema and are rendered as text, not executed. Context is capped at 6,000
-characters, output at 400 tokens, provider responses at 32 KB, and requests at
-5 per minute / 30 per day per account. Rate limits are held in process memory;
+AI analysis is available to guests using their own configured model. It accepts
+only a bounded architecture schema, sends no chat history, and uses a fixed
+system prompt that treats diagram content as untrusted input. Model tools are
+never enabled; responses must match a strict JSON schema and are rendered as
+text, not executed. Context is capped at 6,000 characters, output at 400 tokens,
+provider responses at 32 KB, and requests at 5 per minute / 30 per day per
+signed-in account or guest IP address. Rate limits are held in process memory;
 they reset on restart and are not shared across multiple workers. Prompt
 injection cannot be eliminated by prompting alone. For production, add shared
 rate limiting, sign-in protections, network egress/DNS controls, and monitoring.
@@ -139,8 +143,11 @@ you edit; the placeholder technology-stack panel has been removed.
 Connection arrows indicate flow direction; use **Flow: On/Off** to optionally
 animate traffic along connections, and click an edge to inspect and change its
 label. The component library includes application, security, data, operations,
-and infrastructure nodes plus AWS, Azure, and Google Cloud services with
-distinct icons and diagram shapes. Users can also upload custom SVG, PNG, JPG,
+and infrastructure nodes plus expanded AWS, Azure, and Google Cloud service
+catalogs. Component and shape sections can be collapsed independently. The
+Shapes section includes squares, rectangles, rounded rectangles, circles,
+ellipses, database cylinders, queues, pills, hexagons, clouds, diamonds,
+parallelograms, and document shapes. Users can also upload custom SVG, PNG, JPG,
 or WebP icons (up to 1 MB) and add them to the diagram. The top-bar theme
 control switches between light and dark themes and remembers the preference in
 the browser.
